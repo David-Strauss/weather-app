@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eaf1fa">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="מזג האוויר">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon-192.png" type="image/png" sizes="192x192">
+  <link rel="icon" href="./weather-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+  <title>מזג האוויר שלי</title>
+  <style>
+    :root{font-family:"Segoe UI",Arial,sans-serif;color:#14243a;background:#eaf0f8;font-synthesis:none}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:linear-gradient(180deg,#e6edf7 0,#f6f8fc 360px,#edf2f8 100%)}
+    button,input{font:inherit}
+    button{cursor:pointer}
+    .app{max-width:1120px;margin:0 auto;padding:24px 18px 48px}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .brand-icon{width:48px;height:48px;display:grid;place-items:center;border-radius:16px;background:#fff;box-shadow:0 6px 20px #18304a12;font-size:26px}
+    h1{font-size:clamp(23px,4vw,32px);margin:0;font-weight:850}
+    .subtitle{color:#607086;margin-top:4px;font-size:14px}
+    .top-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .btn{border:0;border-radius:12px;padding:10px 15px;background:#14243a;color:white;font-weight:750;box-shadow:0 5px 14px #14243a18}
+    .btn.secondary{background:#fff;color:#14243a;border:1px solid #d5deea;box-shadow:none}
+    .btn:disabled{opacity:.55;cursor:wait}
+    .panel{background:#fff;border:1px solid #e0e7f0;border-radius:22px;padding:19px;box-shadow:0 10px 30px #17314c0c;margin-bottom:16px}
+    .city-panel{display:grid;grid-template-columns:minmax(260px,1fr) minmax(230px,1fr);gap:14px;align-items:end}
+    .field-label{font-size:13px;font-weight:750;color:#53657c;display:block;margin-bottom:7px}
+    .city-row{display:flex;gap:8px}
+    .city-row input{min-width:0;flex:1;border:1px solid #d5deea;border-radius:12px;padding:11px 12px;background:#fbfcfe;outline:none}
+    .city-row input:focus{border-color:#6b91c5;box-shadow:0 0 0 3px #8bb2e522}
+    .status{font-size:13px;color:#607086;min-height:22px;display:flex;align-items:center;gap:8px}
+    .status-dot{width:9px;height:9px;border-radius:50%;background:#90a0b4;flex:none}
+    .status-dot.ok{background:#19a46b}.status-dot.error{background:#d64b4b}
+    .city-results{grid-column:1/-1;display:grid;gap:6px;margin-top:8px}
+    .city-results[hidden]{display:none}
+    .city-result{border:1px solid #e1e7ef;background:#f8fafc;border-radius:10px;padding:10px 12px;text-align:right}
+    .city-result:hover{background:#edf4fc}
+    .main-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.8fr);gap:16px}
+    .current-panel{background:linear-gradient(135deg,#fff 0%,#f8fbff 100%);overflow:hidden}
+    .panel-title{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 15px;font-size:18px}
+    .muted{color:#6b7b90;font-size:13px}
+    .current-main{display:flex;align-items:center;gap:18px;padding:8px 0 16px}
+    .current-icon{font-size:70px;line-height:1}
+    .current-temp{font-size:clamp(55px,9vw,82px);font-weight:850;line-height:1;letter-spacing:-3px}
+    .current-temp .unit{font-size:.46em;vertical-align:top;letter-spacing:0;margin-right:2px}
+    .current-desc{font-size:18px;font-weight:750;margin-top:8px}
+    .current-city{font-size:13px;color:#6b7b90;margin-top:4px}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
+    .stat{background:#f2f6fb;border-radius:13px;padding:10px}
+    .stat-label{font-size:12px;color:#687b92}.stat-value{font-size:15px;font-weight:800;margin-top:5px}
+    .compare-panel{display:flex;flex-direction:column;justify-content:space-between}
+    .compare-value{font-size:32px;font-weight:850;margin:10px 0}
+    .compare-value.up{color:#d27824}.compare-value.down{color:#3673bd}.compare-value.same{color:#1b9361}
+    .compare-note{color:#687b92;font-size:13px;line-height:1.55}.day-extremes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.extreme-box{background:#f2f6fb;border-radius:13px;padding:12px}.extreme-box span,.extreme-box small{display:block;color:#687b92;font-size:12px}.extreme-box strong{display:block;font-size:24px;margin:5px 0}.extreme-box.cold strong{color:#3976b5}.extreme-box.hot strong{color:#d27824}
+    .clothing-main{display:flex;align-items:center;gap:14px;background:#f2f6fb;border-radius:16px;padding:15px}.clothing-icon{font-size:38px}.clothing-title{font-size:18px;font-weight:850}.clothing-text{color:#5d7087;line-height:1.55;margin-top:5px}.clothing-range{font-size:13px;color:#6b7b90}.clothing-suggestions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.clothing-chip{background:#edf4fb;border:1px solid #e0eaf5;border-radius:999px;padding:7px 10px;font-size:13px;color:#3d5874}
+    .yesterday-entry{display:flex;gap:8px;align-items:flex-start;background:#f2f6fb;border-radius:13px;padding:12px;margin-bottom:14px;line-height:1.5}.yesterday-entry strong{white-space:nowrap}.daily-journal-form{display:grid;grid-template-columns:minmax(150px,.7fr) minmax(190px,1.3fr) auto;gap:10px;align-items:end}.daily-journal-form label{display:flex;flex-direction:column;gap:6px;color:#52657c;font-size:13px;font-weight:750}.daily-journal-form select,.daily-journal-form input{width:100%;min-width:0;border:1px solid #d5deea;border-radius:11px;padding:10px 11px;background:#fbfcfe;color:#14243a}.journal-status{min-height:20px;margin-top:10px;color:#607086;font-size:13px}
+    .section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 13px}
+    .section-heading h2{font-size:19px;margin:0}
+    .hourly-list{display:flex;gap:9px;overflow-x:auto;padding:2px 2px 10px;scrollbar-color:#b9c9dc transparent}
+    .hour{min-width:88px;text-align:center;border:1px solid #e7edf4;background:#f9fbfd;border-radius:15px;padding:12px 8px}
+    .hour.current-hour{border-color:#84a9d8;background:#edf5ff}
+    .hour-time{font-size:13px;color:#596b82;font-weight:750}.hour-icon{font-size:27px;margin:9px 0}.hour-temp{font-size:20px;font-weight:850}.hour-rain{font-size:12px;color:#467cad;margin-top:7px}.hour-wind{font-size:11px;color:#718197;margin-top:3px}
+    .daily-list{display:grid;gap:0}
+    .day-row{display:grid;grid-template-columns:minmax(102px,1.1fr) 42px minmax(115px,1.4fr) minmax(94px,.8fr) 70px;gap:8px;align-items:center;border-bottom:1px solid #edf1f6;padding:11px 2px}
+    .day-row:last-child{border-bottom:0}
+    .day-name{font-weight:800}.day-date{font-size:12px;color:#74839a;margin-top:3px}.day-icon{text-align:center;font-size:25px}.day-desc{font-size:13px;color:#4f627a}.day-temps{display:flex;flex-direction:column;gap:2px;white-space:nowrap;font-size:12px}.day-temp-high{font-weight:850}.day-temp-low{font-weight:600;color:#75849a}.day-rain{text-align:left;font-size:12px;color:#477da9;white-space:nowrap}
+    .footer{text-align:center;color:#718096;font-size:12px;padding:8px 12px 0;line-height:1.6}
+    .footer a{color:#516d91}
+    .install-help{margin-top:12px;background:#fff;border:1px solid #e0e7f0;border-radius:12px;padding:10px 13px;text-align:right}
+     .install-help summary{cursor:pointer;color:#516d91;font-weight:700}
+     .install-help p{margin:9px 0 0;color:#607086;line-height:1.6}
+     .gate{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:20px;background:linear-gradient(180deg,#e6edf7,#edf2f8)}
+     .gate[hidden]{display:none}
+     .gate-card{width:min(100%,390px);padding:26px;border:1px solid #e0e7f0;border-radius:22px;background:#fff;box-shadow:0 10px 30px #17314c12;text-align:center}
+     .gate-card h1{font-size:25px;margin-bottom:8px}.gate-card p{color:#607086;line-height:1.55}
+     .gate-form{display:flex;gap:8px;margin-top:18px}.gate-form input{flex:1;min-width:0;border:1px solid #d5deea;border-radius:12px;padding:11px 12px}
+     .gate-error{min-height:22px;color:#b42318;font-size:13px;margin-top:10px}
+    @media(max-width:760px){.app{padding:16px 12px 34px}.city-panel,.main-grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.current-main{gap:12px}.day-row{grid-template-columns:minmax(80px,1fr) 34px minmax(90px,1.15fr) minmax(76px,.75fr) 52px;font-size:13px}.day-desc{font-size:12px}.day-rain{font-size:11px}.panel{padding:15px;border-radius:18px}}
+    @media(max-width:760px){.daily-journal-form{grid-template-columns:1fr 1fr}.daily-journal-form button{grid-column:1/-1}}
+    @media(max-width:430px){.topbar{align-items:flex-start}.top-actions{width:100%}.top-actions .btn{flex:1}.day-row{grid-template-columns:78px 30px minmax(75px,1fr) 70px}.day-desc{display:none}.day-row .day-rain{text-align:left}.current-icon{font-size:57px}.daily-journal-form{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <section class="gate" id="accessGate" aria-label="כניסה לאפליקציה">
+    <div class="gate-card">
+      <div aria-hidden="true" style="font-size:42px">🌦️</div>
+      <h1>מזג האוויר שלי</h1>
+      <p>הזן את קוד הכניסה כדי לפתוח את האפליקציה.</p>
+      <form class="gate-form" id="accessForm">
+        <input id="accessCode" type="password" autocomplete="current-password" placeholder="קוד כניסה" aria-label="קוד כניסה" required>
+        <button class="btn" type="submit">כניסה</button>
+      </form>
+      <div class="gate-error" id="accessError" role="alert" aria-live="polite"></div>
+    </div>
+  </section>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🌦️</div>
+        <div><h1>מזג האוויר שלי</h1><div class="subtitle">תחזית לפי שעה ולעוד שבעה ימים</div></div>
+      </div>
+      <div class="top-actions">
+        <button class="btn secondary" id="speakButton" type="button">🔊 הקרא לי</button>
+        <button class="btn secondary" id="installButton" type="button" hidden>📲 התקן אפליקציה</button>
+        <button class="btn" id="refreshButton" type="button">↻ עדכן עכשיו</button>
+      </div>
+    </header>
+
+    <section class="panel city-panel" aria-label="בחירת עיר ועדכון">
+      <div>
+        <label class="field-label" for="cityInput">בחר עיר או חפש עיר</label>
+        <div class="city-row">
+          <input id="cityInput" type="search" value="לוד" autocomplete="off" placeholder="לדוגמה: לוד">
+          <button class="btn" id="searchButton" type="button">חפש</button>
+        </div>
+        <div class="city-results" id="cityResults" hidden></div>
+      </div>
+      <div class="status" id="statusLine" role="status" aria-live="polite">
+        <span class="status-dot" id="statusDot"></span><span id="statusText">טוען תחזית ללוד…</span>
+      </div>
+    </section>
+
+    <div class="main-grid">
+      <section class="panel current-panel" aria-label="מזג אוויר נוכחי">
+        <div class="panel-title"><span>מזג אוויר עכשיו</span><span class="muted" id="currentDate">—</span></div>
+        <div class="current-main">
+          <div class="current-icon" id="currentIcon" aria-hidden="true">🌤️</div>
+          <div>
+            <div class="current-temp"><span id="currentTemp">—</span><span class="unit">°C</span></div>
+            <div class="current-desc" id="currentDescription">טוען…</div>
+            <div class="current-city" id="currentCity">לוד, ישראל</div>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="stat-label">מרגיש כמו</div><div class="stat-value" id="feelsLike">—</div></div>
+          <div class="stat"><div class="stat-label">לחות</div><div class="stat-value" id="humidity">—</div></div>
+          <div class="stat"><div class="stat-label">רוח</div><div class="stat-value" id="wind">—</div></div>
+          <div class="stat"><div class="stat-label">גשם בשעה האחרונה</div><div class="stat-value" id="currentRain">—</div></div>
+        </div>
+      </section>
+
+      <section class="panel compare-panel" aria-label="השעה הקרה והחמה אתמול">
+        <div>
+        <div class="panel-title"><span>אתמול בשעות היום</span><span aria-hidden="true">🕒</span></div>
+          <div class="muted" id="comparisonHour">בשעות האור בלבד, בלי הלילה</div>
+          <div class="day-extremes">
+            <div class="extreme-box cold"><span>הכי קר</span><strong id="yesterdayLowTemp">—</strong><small id="yesterdayLowTime">—</small></div>
+            <div class="extreme-box hot"><span>הכי חם</span><strong id="yesterdayHighTemp">—</strong><small id="yesterdayHighTime">—</small></div>
+          </div>
+          <div class="compare-note" id="comparisonNote">טמפרטורות השעות הקרירה והחמה ביותר של אתמול.</div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel" aria-label="המלצת לבוש להיום">
+      <div class="section-heading"><h2>👕 מה כדאי ללבוש היום?</h2><span class="clothing-range" id="clothingRange">לפי התחזית להיום</span></div>
+      <div class="clothing-main">
+        <div class="clothing-icon" id="clothingIcon" aria-hidden="true">🧥</div>
+        <div><div class="clothing-title" id="clothingTitle">טוען המלצה…</div><div class="clothing-text" id="clothingText">נבדוק את הטמפרטורה, הרוח והגשם הצפויים.</div></div>
+      </div>
+      <div class="clothing-suggestions" id="clothingSuggestions"></div>
+      <div class="muted" style="margin-top:10px">המלצה כללית בלבד — כדאי לבדוק שוב לפני שיוצאים, כי התחזית יכולה להשתנות.</div>
+    </section>
+
+    <section class="panel" aria-label="יומן תחושה ולבוש יומי">
+      <div class="section-heading"><h2>📓 איך הרגשת ומה לבשת?</h2><span class="muted" id="journalDateLabel">היום</span></div>
+      <div class="yesterday-entry"><strong id="yesterdayEntryTitle">אתמול:</strong><span id="yesterdayEntryText">עדיין אין רישום מאתמול. אחרי שתשמור את הדיווח של היום, הוא יופיע כאן מחר.</span></div>
+      <form class="daily-journal-form" id="dailyJournalForm">
+        <label for="todayFeeling">איך הרגשת היום?
+          <select id="todayFeeling" required>
+            <option value="">בחר…</option>
+            <option value="קר">הרגשתי קר</option>
+            <option value="נעים">היה לי נעים</option>
+            <option value="חם">היה לי חם</option>
+          </select>
+        </label>
+        <label for="todayClothing">מה לבשת?
+          <input id="todayClothing" type="text" maxlength="120" placeholder="למשל: חולצה ארוכה ומעיל" required>
+        </label>
+        <button class="btn" type="submit">שמור את היום</button>
+      </form>
+      <div class="journal-status" id="journalStatus" role="status" aria-live="polite"></div>
+      <div class="muted">הרישום נשמר רק בדפדפן במכשיר הזה ולא נשלח לשירות מזג האוויר.</div>
+    </section>
+
+    <section class="panel" aria-label="תחזית לפי שעה">
+      <div class="section-heading"><h2>🕒 תחזית ל־24 השעות הקרובות</h2><span class="muted">טמפרטורה, גשם ורוח</span></div>
+      <div class="hourly-list" id="hourlyList"><div class="muted">התחזית תופיע לאחר טעינת הנתונים.</div></div>
+    </section>
+
+    <section class="panel" aria-label="תחזית לשבעה ימים">
+      <div class="section-heading"><h2>📅 תחזית לשבעה ימים</h2><span class="muted">טמפרטורה מרבית ומזערית</span></div>
+      <div class="daily-list" id="dailyList"><div class="muted">התחזית תופיע לאחר טעינת הנתונים.</div></div>
+    </section>
+
+    <footer class="footer">
+      <div id="lastUpdated">התחזית מתעדכנת אוטומטית כל שעה.</div>
+      <div>נתוני התחזית: <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> · התחזית עשויה להשתנות.</div>
+      <details class="install-help">
+        <summary>איך מתקינים בטלפון?</summary>
+        <p>צריך לפתוח את האפליקציה דרך קישור HTTPS. באנדרואיד: פתח ב־Chrome ובחר בתפריט ⋮ „התקן אפליקציה”. באייפון: פתח ב־Safari, לחץ על „שיתוף” ואז „הוסף למסך הבית”.</p>
+      </details>
+    </footer>
+  </main>
+
+  <script>
+    const ACCESS_CODE='246';
+    const ACCESS_SESSION_KEY='weather_app_access_v1';
+    const accessGate=document.getElementById('accessGate');
+    const appContent=document.querySelector('main.app');
+    function hasAccess(){try{return sessionStorage.getItem(ACCESS_SESSION_KEY)==='granted';}catch{return false;}}
+    function showAccessState(){const granted=hasAccess();accessGate.hidden=granted;appContent.inert=!granted;}
+    document.getElementById('accessForm').addEventListener('submit',event=>{
+      event.preventDefault();
+      const entered=document.getElementById('accessCode').value.trim();
+      if(entered===ACCESS_CODE){
+        try{sessionStorage.setItem(ACCESS_SESSION_KEY,'granted');}catch{}
+        document.getElementById('accessError').textContent='';
+        showAccessState();
+      }else{
+        document.getElementById('accessError').textContent='הקוד לא נכון. נסה שוב.';
+        document.getElementById('accessCode').select();
+      }
+    });
+    showAccessState();
+
+    const DEFAULT_CITY={name:'לוד',admin1:'מחוז המרכז',country:'ישראל',country_code:'IL',latitude:31.983053,longitude:34.856426,timezone:'Asia/Jerusalem'};
+    const CITY_STORAGE_KEY='weather_app_city_v1';
+    const JOURNAL_STORAGE_KEY='weather_app_daily_feeling_v1';
+    const WEATHER_REFRESH_MS=60*60*1000;
+    let selectedCity=loadSavedCity()||DEFAULT_CITY;
+    let latestWeather=null,lastUpdatedAt=0,loadSequence=0;
+    let journalEntries=loadJournalEntries(),journalDateShown='';
+    const byId=id=>document.getElementById(id);
+
+    function loadSavedCity(){try{const saved=JSON.parse(localStorage.getItem(CITY_STORAGE_KEY)||'null');return saved&&Number.isFinite(Number(saved.latitude))&&Number.isFinite(Number(saved.longitude))?saved:null;}catch{return null;}}
+    function loadJournalEntries(){try{const value=JSON.parse(localStorage.getItem(JOURNAL_STORAGE_KEY)||'{}');return value&&typeof value==='object'&&!Array.isArray(value)?value:{};}catch{return {};}}
+    function activeWeatherDate(){return latestWeather?.current?.time?.slice(0,10)||(()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;})();}
+    function renderDailyJournal(){
+      const today=activeWeatherDate(),yesterday=dateKeyBefore(today,1);
+      byId('journalDateLabel').textContent=formatDate(today);
+      if(today!==journalDateShown){
+        journalDateShown=today;
+        const entry=journalEntries[today]||{};
+        byId('todayFeeling').value=entry.feeling||'';
+        byId('todayClothing').value=entry.clothing||'';
+      }
+      const previous=journalEntries[yesterday];
+      byId('yesterdayEntryTitle').textContent=previous?'אתמול אמרת:':'אתמול:';
+      byId('yesterdayEntryText').textContent=previous
+        ?`הרגשת ${previous.feeling}, ולבשת: ${previous.clothing}.`
+        :'עדיין אין רישום מאתמול. אחרי שתשמור את הדיווח של היום, הוא יופיע כאן מחר.';
+      byId('journalStatus').textContent=journalEntries[today]?'כבר שמרת דיווח להיום. אפשר לעדכן ולשמור שוב.':'';
+    }
+    function saveDailyJournal(event){
+      event.preventDefault();
+      const feeling=byId('todayFeeling').value,clothing=byId('todayClothing').value.trim(),date=activeWeatherDate();
+      if(!feeling||!clothing){byId('journalStatus').textContent='בחר איך הרגשת וכתוב מה לבשת.';return;}
+      journalEntries[date]={feeling,clothing};
+      try{localStorage.setItem(JOURNAL_STORAGE_KEY,JSON.stringify(journalEntries));}
+      catch{byId('journalStatus').textContent='השמירה לא הצליחה בדפדפן הזה.';return;}
+      journalDateShown=date;renderDailyJournal();byId('journalStatus').textContent='נשמר. מחר נזכיר לך מה כתבת היום.';
+    }
+    function saveSelectedCity(city){selectedCity=city;try{localStorage.setItem(CITY_STORAGE_KEY,JSON.stringify(city));}catch{}}
+    function cityLabel(city){return [city.name,city.admin1,city.country].filter((v,i,a)=>v&&a.indexOf(v)===i).join(', ');}
+    function setStatus(text,state=''){byId('statusText').textContent=text;byId('statusDot').className='status-dot'+(state?' '+state:'');}
+    function hasNumber(value){return value!==null&&value!==undefined&&value!==''&&Number.isFinite(Number(value));}
+    function weatherInfo(code){
+      if(!hasNumber(code))return ['לא זמין','—'];
+      const table={
+        0:['בהיר','☀️'],1:['בעיקר בהיר','🌤️'],2:['מעונן חלקית','⛅'],3:['מעונן','☁️'],
+        45:['ערפל','🌫️'],48:['ערפל כבד','🌫️'],
+        51:['טפטוף קל','🌦️'],53:['טפטוף','🌦️'],55:['טפטוף חזק','🌧️'],56:['טפטוף קפוא','🌧️'],57:['טפטוף קפוא חזק','🌧️'],
+        61:['גשם קל','🌦️'],63:['גשם','🌧️'],65:['גשם חזק','🌧️'],66:['גשם קפוא','🌧️'],67:['גשם קפוא חזק','🌧️'],
+        71:['שלג קל','🌨️'],73:['שלג','❄️'],75:['שלג חזק','❄️'],77:['גרגרי שלג','🌨️'],
+        80:['ממטרים קלים','🌦️'],81:['ממטרים','🌧️'],82:['ממטרים חזקים','🌧️'],85:['ממטרי שלג','🌨️'],86:['ממטרי שלג חזקים','🌨️'],
+        95:['סופת רעמים','⛈️'],96:['סופת רעמים וברד','⛈️'],99:['סופת רעמים וברד חזק','⛈️']
+      };
+      return table[Number(code)]||['תנאי מזג אוויר משתנים','🌤️'];
+    }
+    function roundTemp(value){return hasNumber(value)?Math.round(Number(value))+'°':'—';}
+    function formatDate(dateString,options={weekday:'long',day:'numeric',month:'long'}){
+      if(!dateString)return '—';
+      const d=new Date(dateString.slice(0,10)+'T12:00:00Z');
+      return new Intl.DateTimeFormat('he-IL',{...options,timeZone:'UTC'}).format(d);
+    }
+    function dateKeyBefore(dateString,days=1){
+      const d=new Date(dateString.slice(0,10)+'T00:00:00Z');d.setUTCDate(d.getUTCDate()-days);return d.toISOString().slice(0,10);
+    }
+    function windDirection(degrees){
+      if(!hasNumber(degrees))return '';
+      return ['צפון','צפון־מזרח','מזרח','דרום־מזרח','דרום','דרום־מערב','מערב','צפון־מערב'][Math.round(Number(degrees)/45)%8];
+    }
+    async function fetchJson(url){
+      const response=await fetch(url,{headers:{Accept:'application/json'}});
+      const data=await response.json();
+      if(!response.ok||data.error)throw new Error(data.reason||data.message||'לא התקבל מידע משירות מזג האוויר.');
+      return data;
+    }
+    function buildWeatherUrl(city){
+      const params=new URLSearchParams({
+        latitude:String(city.latitude),longitude:String(city.longitude),
+        current:'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_direction_10m',
+        hourly:'temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_speed_10m',
+        daily:'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max',
+        timezone:city.timezone||'auto',forecast_days:'7',past_days:'1',wind_speed_unit:'kmh'
+      });
+      return 'https://api.open-meteo.com/v1/forecast?'+params.toString();
+    }
+    async function searchCity(){
+      const query=byId('cityInput').value.trim();
+      const results=byId('cityResults');
+      if(query.length<2){setStatus('כתוב לפחות שתי אותיות של שם העיר.','error');return;}
+      setStatus('מחפש עיר…');
+      results.replaceChildren();results.hidden=true;
+      try{
+        const params=new URLSearchParams({name:query,count:'8',language:'he',format:'json'});
+        const data=await fetchJson('https://geocoding-api.open-meteo.com/v1/search?'+params.toString());
+        const places=data.results||[];
+        if(!places.length){setStatus('לא מצאתי עיר בשם הזה. נסה שם אחר.','error');return;}
+        for(const place of places){
+          const button=document.createElement('button');button.type='button';button.className='city-result';
+          button.textContent=cityLabel(place);
+          button.addEventListener('click',()=>{saveSelectedCity(place);byId('cityInput').value=place.name;results.hidden=true;loadWeather();});
+          results.appendChild(button);
+        }
+        results.hidden=false;setStatus(`מצאתי ${places.length} אפשרויות. בחר את העיר שלך.`);
+      }catch(error){setStatus('לא הצלחתי לחפש עיר. בדוק חיבור לאינטרנט ונסה שוב.','error');}
+    }
+    function renderCurrent(data){
+      const c=data.current,condition=weatherInfo(c.weather_code),today=c.time.slice(0,10);
+      byId('currentCity').textContent=cityLabel(selectedCity);
+      byId('currentDate').textContent=formatDate(today)+' · '+c.time.slice(11,16);
+      byId('currentIcon').textContent=condition[1];
+      byId('currentTemp').textContent=roundTemp(c.temperature_2m).replace('°','');
+      byId('currentDescription').textContent=condition[0];
+      byId('feelsLike').textContent=roundTemp(c.apparent_temperature);
+      byId('humidity').textContent=hasNumber(c.relative_humidity_2m)?Math.round(c.relative_humidity_2m)+'%':'—';
+      byId('wind').textContent=hasNumber(c.wind_speed_10m)?`${Math.round(c.wind_speed_10m)} קמ״ש ${windDirection(c.wind_direction_10m)}`:'—';
+      byId('currentRain').textContent=hasNumber(c.precipitation)?Number(c.precipitation).toFixed(1)+' מ״מ':'—';
+      renderYesterday(data,today);
+      renderHourly(data,c.time);
+      renderDaily(data,today);
+      renderClothing(data);
+    }
+    function renderYesterday(data,today){
+      const yesterday=dateKeyBefore(today,1),dailyIndex=data.daily.time.findIndex(d=>d===yesterday);
+      const sunrise=dailyIndex>=0&&data.daily.sunrise[dailyIndex]?data.daily.sunrise[dailyIndex].slice(11,16):'06:00';
+      const sunset=dailyIndex>=0&&data.daily.sunset[dailyIndex]?data.daily.sunset[dailyIndex].slice(11,16):'18:00';
+      const hours=data.hourly.time.map((time,i)=>({time,temp:data.hourly.temperature_2m[i]}))
+        .filter(item=>item.time.startsWith(yesterday)&&item.time.slice(11,16)>=sunrise&&item.time.slice(11,16)<=sunset&&hasNumber(item.temp));
+      const low=byId('yesterdayLowTemp'),lowTime=byId('yesterdayLowTime'),high=byId('yesterdayHighTemp'),highTime=byId('yesterdayHighTime'),note=byId('comparisonNote');
+      byId('comparisonHour').textContent='בשעות האור בלבד, בלי הלילה';
+      if(!hours.length){low.textContent='—';lowTime.textContent='';high.textContent='—';highTime.textContent='';note.textContent='לא נמצאו נתוני טמפרטורה לאתמול בשעות האור.';return;}
+      const coldest=hours.reduce((best,item)=>Number(item.temp)<Number(best.temp)?item:best,hours[0]);
+      const hottest=hours.reduce((best,item)=>Number(item.temp)>Number(best.temp)?item:best,hours[0]);
+      low.textContent=roundTemp(coldest.temp);lowTime.textContent=`בשעה ${coldest.time.slice(11,16)}`;
+      high.textContent=roundTemp(hottest.temp);highTime.textContent=`בשעה ${hottest.time.slice(11,16)}`;
+      note.textContent='הנתונים הם מהתחזית השעתית של אתמול, בשעות האור בלבד.';
+    }
+    function renderHourly(data,currentTime){
+      const list=byId('hourlyList');list.replaceChildren();
+      const startKey=currentTime.slice(0,13)+':00';
+      let start=data.hourly.time.findIndex(t=>t>=startKey);if(start<0)start=0;
+      const end=Math.min(start+24,data.hourly.time.length);
+      for(let i=start;i<end;i++){
+        const [description,icon]=weatherInfo(data.hourly.weather_code[i]);
+        const card=document.createElement('article');card.className='hour'+(i===start?' current-hour':'');
+        const time=document.createElement('div');time.className='hour-time';time.textContent=i===start?'עכשיו':data.hourly.time[i].slice(11,16);
+        const glyph=document.createElement('div');glyph.className='hour-icon';glyph.textContent=icon;glyph.title=description;
+        const temp=document.createElement('div');temp.className='hour-temp';temp.textContent=roundTemp(data.hourly.temperature_2m[i]);
+        const rain=document.createElement('div');rain.className='hour-rain';rain.textContent=hasNumber(data.hourly.precipitation_probability[i])?'💧 '+Math.round(data.hourly.precipitation_probability[i])+'%':'';
+        const wind=document.createElement('div');wind.className='hour-wind';wind.textContent=hasNumber(data.hourly.wind_speed_10m[i])?'רוח '+Math.round(data.hourly.wind_speed_10m[i])+' קמ״ש':'';
+        card.append(time,glyph,temp,rain,wind);list.appendChild(card);
+      }
+      if(!list.children.length)list.textContent='אין כרגע תחזית שעתית זמינה.';
+    }
+    function renderDaily(data,today){
+      const list=byId('dailyList');list.replaceChildren();
+      const days=data.daily.time.map((date,i)=>({date,i})).filter(x=>x.date>=today).slice(0,7);
+      for(const {date,i} of days){
+        const [description,icon]=weatherInfo(data.daily.weather_code[i]);
+        const row=document.createElement('div');row.className='day-row';
+        const day=document.createElement('div');
+        const name=document.createElement('div');name.className='day-name';name.textContent=date===today?'היום':formatDate(date,{weekday:'long'});
+        const dateText=document.createElement('div');dateText.className='day-date';dateText.textContent=formatDate(date,{day:'numeric',month:'numeric'});
+        day.append(name,dateText);
+        const glyph=document.createElement('div');glyph.className='day-icon';glyph.textContent=icon;glyph.title=description;
+        const desc=document.createElement('div');desc.className='day-desc';desc.textContent=description;
+        const temps=document.createElement('div');temps.className='day-temps';
+        const high=document.createElement('span');high.className='day-temp-high';high.textContent=`גבוהה ${roundTemp(data.daily.temperature_2m_max[i])}`;
+        const low=document.createElement('span');low.className='day-temp-low';low.textContent=`נמוכה ${roundTemp(data.daily.temperature_2m_min[i])}`;
+        temps.append(high,low);
+        const rain=document.createElement('div');rain.className='day-rain';rain.textContent=hasNumber(data.daily.precipitation_probability_max[i])?'💧 '+Math.round(data.daily.precipitation_probability_max[i])+'%':'—';
+        row.append(day,glyph,desc,temps,rain);list.appendChild(row);
+      }
+    }
+    function renderClothing(data){
+      const today=data.current.time.slice(0,10),i=data.daily.time.findIndex(d=>d===today);
+      const title=byId('clothingTitle'),text=byId('clothingText'),icon=byId('clothingIcon'),range=byId('clothingRange'),suggestions=byId('clothingSuggestions');
+      suggestions.replaceChildren();
+      if(i<0||!hasNumber(data.daily.temperature_2m_min[i])||!hasNumber(data.daily.temperature_2m_max[i])){
+        title.textContent='אין מספיק נתוני תחזית';text.textContent='נסה לרענן את התחזית בעוד כמה דקות.';icon.textContent='🌤️';range.textContent='';return;
+      }
+      const low=Number(data.daily.temperature_2m_min[i]),high=Number(data.daily.temperature_2m_max[i]);
+      const rain=hasNumber(data.daily.precipitation_probability_max[i])?Number(data.daily.precipitation_probability_max[i]):0;
+      const uv=hasNumber(data.daily.uv_index_max?.[i])?Number(data.daily.uv_index_max[i]):null;
+      const sunrise=data.daily.sunrise[i]?.slice(11,16)||'06:00',sunset=data.daily.sunset[i]?.slice(11,16)||'18:00';
+      const daylightWinds=data.hourly.time.map((time,j)=>({time,speed:data.hourly.wind_speed_10m[j]}))
+        .filter(x=>x.time.startsWith(today)&&x.time.slice(11,16)>=sunrise&&x.time.slice(11,16)<=sunset&&hasNumber(x.speed));
+      const maxWind=daylightWinds.length?Math.max(...daylightWinds.map(x=>Number(x.speed))):(hasNumber(data.current.wind_speed_10m)?Number(data.current.wind_speed_10m):0);
+      range.textContent=`מינימום ${Math.round(low)}° · מקסימום ${Math.round(high)}°`;
+      if(high<=12){icon.textContent='🧥';title.textContent='קריר עד קר היום';text.textContent='כדאי ללבוש שכבות ומעיל חם לאורך היום.';}
+      else if(low<=8&&high>=17){icon.textContent='🧥';title.textContent='קריר בבוקר, נעים יותר בצהריים';text.textContent='כדאי ללבוש שכבות: חולצה וסוודר או מעיל קל שאפשר להוריד בהמשך.';}
+      else if(low<=12){icon.textContent='🧥';title.textContent='כדאי לקחת שכבה חמה';text.textContent='הבוקר והערב צפויים להיות קרירים יותר מהצהריים.';}
+      else if(high>=30){icon.textContent='🧢';title.textContent='חם היום';text.textContent='מומלץ לבוש קל ונושם, ולשתות מים.';}
+      else if(high>=24){icon.textContent='👕';title.textContent='נעים עד חמים';text.textContent='לבוש קל יתאים; כדאי לקחת שכבה דקה לערב.';}
+      else{icon.textContent='👕';title.textContent='מזג אוויר נוח';text.textContent='לבוש רגיל ונוח צפוי להתאים.';}
+      const chips=[];
+      if(rain>=40)chips.push(`☔ כדאי לקחת מטרייה (${Math.round(rain)}% סיכוי לגשם)`);
+      if(maxWind>=25)chips.push(`🌬️ צפויה רוח חזקה יחסית (${Math.round(maxWind)} קמ״ש) — כדאי שכבה חוסמת רוח`);
+      if(uv!==null&&uv>=6)chips.push(`🧴 מדד UV גבוה (${uv.toFixed(1)}) — מומלץ כובע וקרם הגנה`);
+      if(!chips.length)chips.push('אין צורך מיוחד במטרייה או בשכבה נוספת לפי התחזית כרגע.');
+      for(const value of chips){const chip=document.createElement('span');chip.className='clothing-chip';chip.textContent=value;suggestions.appendChild(chip);}
+    }
+    async function loadWeather(quiet=false){
+      const request=++loadSequence;
+      byId('refreshButton').disabled=true;
+      if(!quiet)setStatus('מעדכן תחזית…');
+      try{
+        const weather=await fetchJson(buildWeatherUrl(selectedCity));
+        if(request!==loadSequence)return;
+        latestWeather=weather;lastUpdatedAt=Date.now();
+        renderCurrent(latestWeather);
+        renderDailyJournal();
+        const time=new Intl.DateTimeFormat('he-IL',{hour:'2-digit',minute:'2-digit'}).format(new Date(lastUpdatedAt));
+        byId('lastUpdated').textContent=`עודכן לאחרונה בשעה ${time}. בדיקה אוטומטית כל שעה.`;
+        setStatus(`התחזית עודכנה עבור ${cityLabel(selectedCity)}.`, 'ok');
+      }catch(error){
+        if(request!==loadSequence)return;
+        setStatus('לא הצלחתי לטעון תחזית. בדוק את חיבור האינטרנט ונסה שוב.','error');
+        byId('lastUpdated').textContent='לא התקבל עדכון חדש.';
+      }finally{if(request===loadSequence)byId('refreshButton').disabled=false;}
+    }
+    function setCity(city){
+      selectedCity=city;
+      try{localStorage.setItem(CITY_STORAGE_KEY,JSON.stringify(city));}catch{}
+      byId('cityInput').value=city.name;
+      byId('currentCity').textContent=cityLabel(city);
+      byId('cityResults').hidden=true;
+      loadWeather();
+    }
+    function speakForecast(){
+      if(!latestWeather){setStatus('חכה שהתחזית תיטען ואז אפשר להקריא אותה.');return;}
+      if(!('speechSynthesis'in window)){setStatus('הדפדפן הזה לא תומך בהקראה קולית.','error');return;}
+      const c=latestWeather.current,[description]=weatherInfo(c.weather_code);
+      const hourIndex=latestWeather.hourly.time.findIndex(t=>t>=c.time.slice(0,13)+':00');
+      const nextTemp=hourIndex>=0&&latestWeather.hourly.temperature_2m[hourIndex+1]!=null?Math.round(latestWeather.hourly.temperature_2m[hourIndex+1]):null;
+      const text=`ב${selectedCity.name}, עכשיו ${Math.round(c.temperature_2m)} מעלות ו${description}.`+(nextTemp!==null?` בשעה הבאה צפויות ${nextTemp} מעלות.`:'');
+      window.speechSynthesis.cancel();
+      const utterance=new SpeechSynthesisUtterance(text);utterance.lang='he-IL';utterance.rate=0.95;
+      window.speechSynthesis.speak(utterance);
+    }
+    function setDefaultCity(){
+      try{const saved=JSON.parse(localStorage.getItem(CITY_STORAGE_KEY)||'null');if(saved&&Number.isFinite(Number(saved.latitude))&&Number.isFinite(Number(saved.longitude)))selectedCity=saved;}catch{}
+      byId('cityInput').value=selectedCity.name;byId('currentCity').textContent=cityLabel(selectedCity);
+    }
+    byId('searchButton').addEventListener('click',searchCity);
+    byId('cityInput').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();searchCity();}});
+    byId('dailyJournalForm').addEventListener('submit',saveDailyJournal);
+    byId('refreshButton').addEventListener('click',()=>loadWeather());
+    byId('speakButton').addEventListener('click',speakForecast);
+    let deferredInstallPrompt=null;
+    const installButton=byId('installButton');
+    window.addEventListener('beforeinstallprompt',event=>{
+      event.preventDefault();deferredInstallPrompt=event;installButton.hidden=false;
+    });
+    installButton.addEventListener('click',async()=>{
+      if(!deferredInstallPrompt)return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt=null;installButton.hidden=true;
+    });
+    window.addEventListener('appinstalled',()=>{installButton.hidden=true;setStatus('האפליקציה הותקנה בטלפון.','ok');});
+    if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
+      navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
+    }
+    setDefaultCity();
+    renderDailyJournal();
+    loadWeather();
+    setInterval(()=>loadWeather(true),WEATHER_REFRESH_MS);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastUpdatedAt>30*60*1000)loadWeather(true);});
+  </script>
+</body>
+</html>
