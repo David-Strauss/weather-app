@@ -28,6 +28,7 @@
     .btn.secondary{background:#fff;color:#14243a;border:1px solid #d5deea;box-shadow:none}
     .btn:disabled{opacity:.55;cursor:wait}
     .panel{background:#fff;border:1px solid #e0e7f0;border-radius:22px;padding:19px;box-shadow:0 10px 30px #17314c0c;margin-bottom:16px}
+    .top-summary{background:linear-gradient(135deg,#fff8ec,#fff);border-color:#f0ddba;font-size:21px;line-height:1.9;padding:24px}.top-summary p{margin:0}.top-summary b{color:#b45f12;white-space:nowrap;font-size:1.08em}
     .city-panel{display:grid;grid-template-columns:minmax(260px,1fr) minmax(230px,1fr);gap:14px;align-items:end}
     .field-label{font-size:13px;font-weight:750;color:#53657c;display:block;margin-bottom:7px}
     .city-row{display:flex;gap:8px}
@@ -56,7 +57,7 @@
     .compare-panel{display:flex;flex-direction:column;justify-content:space-between}
     .compare-value{font-size:32px;font-weight:850;margin:10px 0}
     .compare-value.up{color:#d27824}.compare-value.down{color:#3673bd}.compare-value.same{color:#1b9361}
-    .compare-note{color:#687b92;font-size:13px;line-height:1.55}.day-extremes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.extreme-box{background:#f2f6fb;border-radius:13px;padding:12px}.extreme-box span,.extreme-box small{display:block;color:#687b92;font-size:12px}.extreme-box strong{display:block;font-size:24px;margin:5px 0}.extreme-box.cold strong{color:#3976b5}.extreme-box.hot strong{color:#d27824}
+    .compare-note{color:#687b92;font-size:13px;line-height:1.55}.day-extremes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.extreme-box{background:#f2f6fb;border-radius:13px;padding:12px}.extreme-box span,.extreme-box small{display:block;color:#687b92;font-size:12px}.extreme-box strong{display:block;font-size:24px;margin:5px 0}.extreme-box.cold strong{color:#3976b5}.extreme-box.hot strong{color:#d27824}.vs-yesterday-box{background:#fdf3e7;border:1px solid #f3ddc2;border-radius:13px;padding:12px;margin-bottom:12px;text-align:center}.vs-yesterday-box span,.vs-yesterday-box small{display:block;color:#687b92;font-size:12px}.vs-yesterday-box strong{display:block;font-size:28px;margin:5px 0;color:#b45f12}.vs-yesterday-box small{line-height:1.5}
     .clothing-main{display:flex;align-items:center;gap:14px;background:#f2f6fb;border-radius:16px;padding:15px}.clothing-icon{font-size:38px}.clothing-title{font-size:18px;font-weight:850}.clothing-text{color:#5d7087;line-height:1.55;margin-top:5px}.clothing-range{font-size:13px;color:#6b7b90}.clothing-suggestions{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.clothing-chip{background:#edf4fb;border:1px solid #e0eaf5;border-radius:999px;padding:7px 10px;font-size:13px;color:#3d5874}
     .yesterday-entry{display:flex;gap:8px;align-items:flex-start;background:#f2f6fb;border-radius:13px;padding:12px;margin-bottom:14px;line-height:1.5}.yesterday-entry strong{white-space:nowrap}.daily-journal-form{display:grid;grid-template-columns:minmax(150px,.7fr) minmax(190px,1.3fr) auto;gap:10px;align-items:end}.daily-journal-form label{display:flex;flex-direction:column;gap:6px;color:#52657c;font-size:13px;font-weight:750}.daily-journal-form select,.daily-journal-form input{width:100%;min-width:0;border:1px solid #d5deea;border-radius:11px;padding:10px 11px;background:#fbfcfe;color:#14243a}.journal-status{min-height:20px;margin-top:10px;color:#607086;font-size:13px}
     .section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 13px}
@@ -125,6 +126,10 @@
       </div>
     </section>
 
+    <section class="panel top-summary" aria-label="סיכום למעלה">
+      <p><strong>עכשיו <span id="summaryNow">—</span>.</strong> <span>הטמפרטורה הכי חמה היום היא <b id="summaryTodayHigh">—</b>.</span> <span>אתמול היה <b id="summaryYesterdayHigh">—</b>.</span> <span id="summaryDiff">הטמפרטורה הכי חמה היום — נחשבת אחרי טעינת התחזית.</span> <span id="summaryYesterdayJournal">אתמול עוד לא כתבת איך הרגשת ומה לבשת.</span> <span>הלבוש המומלץ הוא <b id="summaryClothing">—</b>.</span></p>
+    </section>
+
     <div class="main-grid">
       <section class="panel current-panel" aria-label="מזג אוויר נוכחי">
         <div class="panel-title"><span>מזג אוויר עכשיו</span><span class="muted" id="currentDate">—</span></div>
@@ -152,6 +157,7 @@
             <div class="extreme-box cold"><span>הכי קר</span><strong id="yesterdayLowTemp">—</strong><small id="yesterdayLowTime">—</small></div>
             <div class="extreme-box hot"><span>הכי חם</span><strong id="yesterdayHighTemp">—</strong><small id="yesterdayHighTime">—</small></div>
           </div>
+          <div class="vs-yesterday-box"><span>עכשיו לעומת השעה הכי חמה אתמול</span><strong id="currentVsYesterdayHotTemp">—</strong><small id="currentVsYesterdayHotText">נחשב את ההפרש אחרי טעינת התחזית.</small></div>
           <div class="compare-note" id="comparisonNote">טמפרטורות השעות הקרירה והחמה ביותר של אתמול.</div>
         </div>
       </section>
@@ -234,7 +240,7 @@
     const JOURNAL_STORAGE_KEY='weather_app_daily_feeling_v1';
     const WEATHER_REFRESH_MS=60*60*1000;
     let selectedCity=loadSavedCity()||DEFAULT_CITY;
-    let latestWeather=null,lastUpdatedAt=0,loadSequence=0;
+    let latestWeather=null,lastUpdatedAt=0,loadSequence=0,yesterdayHotForSummary=null;
     let journalEntries=loadJournalEntries(),journalDateShown='';
     const byId=id=>document.getElementById(id);
 
@@ -255,6 +261,7 @@
       byId('yesterdayEntryText').textContent=previous
         ?`הרגשת ${previous.feeling}, ולבשת: ${previous.clothing}.`
         :'עדיין אין רישום מאתמול. אחרי שתשמור את הדיווח של היום, הוא יופיע כאן מחר.';
+      byId('summaryYesterdayJournal').textContent=previous?`אתמול אמרת שהיה לך ${previous.feeling} ולבשת ${previous.clothing}.`:'אתמול עוד לא כתבת איך הרגשת ומה לבשת.';
       byId('journalStatus').textContent=journalEntries[today]?'כבר שמרת דיווח להיום. אפשר לעדכן ולשמור שוב.':'';
     }
     function saveDailyJournal(event){
@@ -332,6 +339,21 @@
         results.hidden=false;setStatus(`מצאתי ${places.length} אפשרויות. בחר את העיר שלך.`);
       }catch(error){setStatus('לא הצלחתי לחפש עיר. בדוק חיבור לאינטרנט ונסה שוב.','error');}
     }
+    function renderTopSummary(data){
+      const today=data.current.time.slice(0,10),ti=data.daily.time.findIndex(d=>d===today);
+      byId('summaryNow').textContent=hasNumber(data.current.temperature_2m)?roundTemp(data.current.temperature_2m):'—';
+      const todayHigh=ti>=0&&hasNumber(data.daily.temperature_2m_max[ti])?Number(data.daily.temperature_2m_max[ti]):null;
+      byId('summaryTodayHigh').textContent=todayHigh!==null?roundTemp(todayHigh):'—';
+      byId('summaryYesterdayHigh').textContent=hasNumber(yesterdayHotForSummary)?roundTemp(yesterdayHotForSummary):'—';
+      if(todayHigh!==null&&hasNumber(yesterdayHotForSummary)){
+        const diff=Math.round(todayHigh)-Math.round(Number(yesterdayHotForSummary));
+        byId('summaryDiff').textContent=diff>0?`הטמפרטורה הכי חמה היום חמה יותר מהטמפרטורה הכי חמה אתמול ב־${diff} מעלות.`:(diff<0?`הטמפרטורה הכי חמה היום קרה יותר מהטמפרטורה הכי חמה אתמול ב־${Math.abs(diff)} מעלות.`:'הטמפרטורה הכי חמה היום זהה לטמפרטורה הכי חמה אתמול.');
+      }else byId('summaryDiff').textContent='הטמפרטורה הכי חמה היום — אין מספיק נתונים להשוואה לאתמול.';
+      const previous=journalEntries[dateKeyBefore(today,1)];
+      byId('summaryYesterdayJournal').textContent=previous?`אתמול אמרת שהיה לך ${previous.feeling} ולבשת ${previous.clothing}.`:'אתמול עוד לא כתבת איך הרגשת ומה לבשת.';
+      const clothingTitle=byId('clothingTitle').textContent.trim(),clothingText=byId('clothingText').textContent.trim();
+      byId('summaryClothing').textContent=clothingTitle&&clothingTitle!=='טוען המלצה…'?`${clothingTitle} — ${clothingText}`:'—';
+    }
     function renderCurrent(data){
       const c=data.current,condition=weatherInfo(c.weather_code),today=c.time.slice(0,10);
       byId('currentCity').textContent=cityLabel(selectedCity);
@@ -347,6 +369,7 @@
       renderHourly(data,c.time);
       renderDaily(data,today);
       renderClothing(data);
+      renderTopSummary(data);
     }
     function renderYesterday(data,today){
       const yesterday=dateKeyBefore(today,1),dailyIndex=data.daily.time.findIndex(d=>d===yesterday);
@@ -354,13 +377,19 @@
       const sunset=dailyIndex>=0&&data.daily.sunset[dailyIndex]?data.daily.sunset[dailyIndex].slice(11,16):'18:00';
       const hours=data.hourly.time.map((time,i)=>({time,temp:data.hourly.temperature_2m[i]}))
         .filter(item=>item.time.startsWith(yesterday)&&item.time.slice(11,16)>=sunrise&&item.time.slice(11,16)<=sunset&&hasNumber(item.temp));
-      const low=byId('yesterdayLowTemp'),lowTime=byId('yesterdayLowTime'),high=byId('yesterdayHighTemp'),highTime=byId('yesterdayHighTime'),note=byId('comparisonNote');
+      const low=byId('yesterdayLowTemp'),lowTime=byId('yesterdayLowTime'),high=byId('yesterdayHighTemp'),highTime=byId('yesterdayHighTime'),note=byId('comparisonNote'),vsTemp=byId('currentVsYesterdayHotTemp'),vsText=byId('currentVsYesterdayHotText');
       byId('comparisonHour').textContent='בשעות האור בלבד, בלי הלילה';
-      if(!hours.length){low.textContent='—';lowTime.textContent='';high.textContent='—';highTime.textContent='';note.textContent='לא נמצאו נתוני טמפרטורה לאתמול בשעות האור.';return;}
+      if(!hours.length){yesterdayHotForSummary=null;low.textContent='—';lowTime.textContent='';high.textContent='—';highTime.textContent='';vsTemp.textContent='—';vsText.textContent='לא נמצאו נתונים להשוואה.';note.textContent='לא נמצאו נתוני טמפרטורה לאתמול בשעות האור.';return;}
       const coldest=hours.reduce((best,item)=>Number(item.temp)<Number(best.temp)?item:best,hours[0]);
       const hottest=hours.reduce((best,item)=>Number(item.temp)>Number(best.temp)?item:best,hours[0]);
+      yesterdayHotForSummary=Number(hottest.temp);
       low.textContent=roundTemp(coldest.temp);lowTime.textContent=`בשעה ${coldest.time.slice(11,16)}`;
       high.textContent=roundTemp(hottest.temp);highTime.textContent=`בשעה ${hottest.time.slice(11,16)}`;
+      const currentTemp=Number(data.current?.temperature_2m),diff=hasNumber(currentTemp)?Math.round(currentTemp)-Math.round(Number(hottest.temp)):null;
+      if(diff===null){vsTemp.textContent='—';vsText.textContent='לא נמצאה טמפרטורה נוכחית להשוואה.';}
+      else if(diff>0){vsTemp.textContent=`+${diff}°`;vsText.textContent=`עכשיו חם ב־${diff} מעלות מהשעה הכי חמה אתמול.`;}
+      else if(diff<0){vsTemp.textContent=`${diff}°`;vsText.textContent=`עכשיו קר ב־${Math.abs(diff)} מעלות מהשעה הכי חמה אתמול.`;}
+      else{vsTemp.textContent='0°';vsText.textContent='עכשיו אותה טמפרטורה כמו בשעה הכי חמה אתמול.';}
       note.textContent='הנתונים הם מהתחזית השעתית של אתמול, בשעות האור בלבד.';
     }
     function renderHourly(data,currentTime){
