@@ -75,30 +75,12 @@
     .install-help{margin-top:12px;background:#fff;border:1px solid #e0e7f0;border-radius:12px;padding:10px 13px;text-align:right}
      .install-help summary{cursor:pointer;color:#516d91;font-weight:700}
      .install-help p{margin:9px 0 0;color:#607086;line-height:1.6}
-     .gate{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:20px;background:linear-gradient(180deg,#e6edf7,#edf2f8)}
-     .gate[hidden]{display:none}
-     .gate-card{width:min(100%,390px);padding:26px;border:1px solid #e0e7f0;border-radius:22px;background:#fff;box-shadow:0 10px 30px #17314c12;text-align:center}
-     .gate-card h1{font-size:25px;margin-bottom:8px}.gate-card p{color:#607086;line-height:1.55}
-     .gate-form{display:flex;gap:8px;margin-top:18px}.gate-form input{flex:1;min-width:0;border:1px solid #d5deea;border-radius:12px;padding:11px 12px}
-     .gate-error{min-height:22px;color:#b42318;font-size:13px;margin-top:10px}
     @media(max-width:760px){.app{padding:16px 12px 34px}.city-panel,.main-grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.current-main{gap:12px}.day-row{grid-template-columns:minmax(80px,1fr) 34px minmax(90px,1.15fr) minmax(76px,.75fr) 52px;font-size:13px}.day-desc{font-size:12px}.day-rain{font-size:11px}.panel{padding:15px;border-radius:18px}}
     @media(max-width:760px){.daily-journal-form{grid-template-columns:1fr 1fr}.daily-journal-form button{grid-column:1/-1}}
     @media(max-width:430px){.topbar{align-items:flex-start}.top-actions{width:100%}.top-actions .btn{flex:1}.day-row{grid-template-columns:78px 30px minmax(75px,1fr) 70px}.day-desc{display:none}.day-row .day-rain{text-align:left}.current-icon{font-size:57px}.daily-journal-form{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
-  <section class="gate" id="accessGate" aria-label="כניסה לאפליקציה">
-    <div class="gate-card">
-      <div aria-hidden="true" style="font-size:42px">🌦️</div>
-      <h1>מזג האוויר שלי</h1>
-      <p>הזן את קוד הכניסה כדי לפתוח את האפליקציה.</p>
-      <form class="gate-form" id="accessForm">
-        <input id="accessCode" type="password" autocomplete="current-password" placeholder="קוד כניסה" aria-label="קוד כניסה" required>
-        <button class="btn" type="submit">כניסה</button>
-      </form>
-      <div class="gate-error" id="accessError" role="alert" aria-live="polite"></div>
-    </div>
-  </section>
   <main class="app">
     <header class="topbar">
       <div class="brand">
@@ -215,26 +197,6 @@
   </main>
 
   <script>
-    const ACCESS_CODE='246';
-    const ACCESS_SESSION_KEY='weather_app_access_v1';
-    const accessGate=document.getElementById('accessGate');
-    const appContent=document.querySelector('main.app');
-    function hasAccess(){try{return sessionStorage.getItem(ACCESS_SESSION_KEY)==='granted';}catch{return false;}}
-    function showAccessState(){const granted=hasAccess();accessGate.hidden=granted;appContent.inert=!granted;}
-    document.getElementById('accessForm').addEventListener('submit',event=>{
-      event.preventDefault();
-      const entered=document.getElementById('accessCode').value.trim();
-      if(entered===ACCESS_CODE){
-        try{sessionStorage.setItem(ACCESS_SESSION_KEY,'granted');}catch{}
-        document.getElementById('accessError').textContent='';
-        showAccessState();
-      }else{
-        document.getElementById('accessError').textContent='הקוד לא נכון. נסה שוב.';
-        document.getElementById('accessCode').select();
-      }
-    });
-    showAccessState();
-
     const DEFAULT_CITY={name:'לוד',admin1:'מחוז המרכז',country:'ישראל',country_code:'IL',latitude:31.983053,longitude:34.856426,timezone:'Asia/Jerusalem'};
     const CITY_STORAGE_KEY='weather_app_city_v1';
     const JOURNAL_STORAGE_KEY='weather_app_daily_feeling_v1';
