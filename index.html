@@ -45,7 +45,8 @@
     .current-panel{background:linear-gradient(135deg,#fff 0%,#f8fbff 100%);overflow:hidden}
     .panel-title{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0 0 15px;font-size:18px}
     .muted{color:#6b7b90;font-size:13px}
-    .current-main{display:flex;align-items:center;gap:18px;padding:8px 0 16px}
+    .current-main{display:flex;align-items:center;justify-content:center;gap:18px;padding:8px 0 16px}
+    .current-main>div:last-child{text-align:center}
     .current-icon{font-size:70px;line-height:1}
     .current-temp{font-size:clamp(55px,9vw,82px);font-weight:850;line-height:1;letter-spacing:-3px}
     .current-temp .unit{font-size:.46em;vertical-align:top;letter-spacing:0;margin-right:2px}
@@ -55,6 +56,9 @@
     .stat{background:#f2f6fb;border-radius:13px;padding:10px}
     .stat-label{font-size:12px;color:#687b92}.stat-value{font-size:15px;font-weight:800;margin-top:5px}
     .compare-panel{display:flex;flex-direction:column;justify-content:space-between}
+    .day-cards{display:grid;gap:16px;align-content:start}
+    .day-cards .panel{margin-bottom:0}
+    @media(min-width:761px){.current-panel{grid-column:1/-1}.day-cards{grid-column:1/-1;grid-template-columns:1fr 1fr}}
     .compare-value{font-size:32px;font-weight:850;margin:10px 0}
     .compare-value.up{color:#d27824}.compare-value.down{color:#3673bd}.compare-value.same{color:#1b9361}
     .compare-note{color:#687b92;font-size:13px;line-height:1.55}.day-extremes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.extreme-box{background:#f2f6fb;border-radius:13px;padding:12px}.extreme-box span,.extreme-box small{display:block;color:#687b92;font-size:12px}.extreme-box strong{display:block;font-size:24px;margin:5px 0}.extreme-box.cold strong{color:#3976b5}.extreme-box.hot strong{color:#d27824}.vs-yesterday-box{background:#fdf3e7;border:1px solid #f3ddc2;border-radius:13px;padding:12px;margin-bottom:12px;text-align:center}.vs-yesterday-box span,.vs-yesterday-box small{display:block;color:#687b92;font-size:12px}.vs-yesterday-box strong{display:block;font-size:28px;margin:5px 0;color:#b45f12}.vs-yesterday-box small{line-height:1.5}
@@ -67,6 +71,17 @@
     .hour.current-hour{border-color:#84a9d8;background:#edf5ff}
     .hour-time{font-size:13px;color:#596b82;font-weight:750}.hour-icon{font-size:27px;margin:9px 0}.hour-temp{font-size:20px;font-weight:850}.hour-rain{font-size:12px;color:#467cad;margin-top:7px}.hour-wind{font-size:11px;color:#718197;margin-top:3px}
     .daily-list{display:grid;gap:0}
+    .daily-graph{background:#101216;border-radius:18px;padding:16px 14px 14px;margin-bottom:14px;color:#e8eaef}
+    .daily-graph-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .daily-graph-title{font-size:19px;font-weight:700;letter-spacing:.2px}
+    .temp-graph{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 4px;scrollbar-color:#3a4152 transparent}
+    .temp-col{min-width:66px;flex:1 0 66px;text-align:center}
+    .temp-track{position:relative;height:176px;width:64px;margin:0 auto;background:#1b1e25;border-radius:6px;overflow:hidden}
+    .temp-rainfill{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(180deg,#3d7bd9,#16365e)}
+    .temp-bar{position:absolute;left:50%;transform:translateX(-50%);width:6px;border-radius:999px;background:linear-gradient(180deg,#f6c453,#b57e1e);z-index:2}
+    .temp-max,.temp-min{position:absolute;left:0;right:0;text-align:center;color:#fff;font-size:15px;font-weight:700;z-index:3}
+    .temp-rain{font-size:13px;color:#e8eaef;font-weight:700;margin-top:8px}.temp-rain.rainy{color:#6db3ff}
+    .temp-icon{font-size:24px;margin-top:2px}.temp-day{font-size:12px;font-weight:600;color:#cfd3da;margin-top:2px}
     .day-row{display:grid;grid-template-columns:minmax(102px,1.1fr) 42px minmax(115px,1.4fr) minmax(94px,.8fr) 70px;gap:8px;align-items:center;border-bottom:1px solid #edf1f6;padding:11px 2px}
     .day-row:last-child{border-bottom:0}
     .day-name{font-weight:800}.day-date{font-size:12px;color:#74839a;margin-top:3px}.day-icon{text-align:center;font-size:25px}.day-desc{font-size:13px;color:#4f627a}.day-temps{display:flex;flex-direction:column;gap:2px;white-space:nowrap;font-size:12px}.day-temp-high{font-weight:850}.day-temp-low{font-weight:600;color:#75849a}.day-rain{text-align:left;font-size:12px;color:#477da9;white-space:nowrap}
@@ -131,6 +146,7 @@
         </div>
       </section>
 
+      <div class="day-cards">
       <section class="panel compare-panel" aria-label="השעה הקרה והחמה אתמול">
         <div>
         <div class="panel-title"><span>אתמול בשעות היום</span><span aria-hidden="true">🕒</span></div>
@@ -143,6 +159,17 @@
           <div class="compare-note" id="comparisonNote">טמפרטורות השעות הקרירה והחמה ביותר של אתמול.</div>
         </div>
       </section>
+
+      <section class="panel compare-panel today-panel" aria-label="השעה הקרה והחמה היום">
+        <div class="panel-title"><span>היום בשעות האור</span><span aria-hidden="true">☀️</span></div>
+        <div class="muted">בשעות האור בלבד, בלי הלילה</div>
+        <div class="day-extremes">
+          <div class="extreme-box cold"><span>הכי קר</span><strong id="todayLowTemp">—</strong><small id="todayLowTime">—</small></div>
+          <div class="extreme-box hot"><span>הכי חם</span><strong id="todayHighTemp">—</strong><small id="todayHighTime">—</small></div>
+        </div>
+        <div class="compare-note">הנתונים הם מהתחזית השעתית של היום, בשעות האור בלבד.</div>
+      </section>
+      </div>
     </div>
 
     <section class="panel" aria-label="המלצת לבוש להיום">
@@ -183,6 +210,10 @@
 
     <section class="panel" aria-label="תחזית לשבעה ימים">
       <div class="section-heading"><h2>📅 תחזית לשבעה ימים</h2><span class="muted">טמפרטורה מרבית ומזערית</span></div>
+      <div class="daily-graph" dir="ltr">
+        <div class="daily-graph-head"><span class="daily-graph-title">⊞ Daily</span></div>
+        <div class="temp-graph" id="tempGraph" aria-label="גרף טמפרטורות"><div>הגרף יופיע לאחר טעינת הנתונים.</div></div>
+      </div>
       <div class="daily-list" id="dailyList"><div class="muted">התחזית תופיע לאחר טעינת הנתונים.</div></div>
     </section>
 
@@ -328,8 +359,10 @@
       byId('wind').textContent=hasNumber(c.wind_speed_10m)?`${Math.round(c.wind_speed_10m)} קמ״ש ${windDirection(c.wind_direction_10m)}`:'—';
       byId('currentRain').textContent=hasNumber(c.precipitation)?Number(c.precipitation).toFixed(1)+' מ״מ':'—';
       renderYesterday(data,today);
+      renderToday(data,today);
       renderHourly(data,c.time);
       renderDaily(data,today);
+      renderDailyGraph(data,today);
       renderClothing(data);
       renderTopSummary(data);
     }
@@ -354,6 +387,19 @@
       else{vsTemp.textContent='0°';vsText.textContent='עכשיו אותה טמפרטורה כמו בשעה הכי חמה אתמול.';}
       note.textContent='הנתונים הם מהתחזית השעתית של אתמול, בשעות האור בלבד.';
     }
+    function renderToday(data,today){
+      const dailyIndex=data.daily.time.findIndex(d=>d===today);
+      const sunrise=dailyIndex>=0&&data.daily.sunrise[dailyIndex]?data.daily.sunrise[dailyIndex].slice(11,16):'06:00';
+      const sunset=dailyIndex>=0&&data.daily.sunset[dailyIndex]?data.daily.sunset[dailyIndex].slice(11,16):'18:00';
+      const hours=data.hourly.time.map((time,i)=>({time,temp:data.hourly.temperature_2m[i]}))
+        .filter(item=>item.time.startsWith(today)&&item.time.slice(11,16)>=sunrise&&item.time.slice(11,16)<=sunset&&hasNumber(item.temp));
+      const low=byId('todayLowTemp'),lowTime=byId('todayLowTime'),high=byId('todayHighTemp'),highTime=byId('todayHighTime');
+      if(!hours.length){low.textContent='—';lowTime.textContent='';high.textContent='—';highTime.textContent='';return;}
+      const coldest=hours.reduce((best,item)=>Number(item.temp)<Number(best.temp)?item:best,hours[0]);
+      const hottest=hours.reduce((best,item)=>Number(item.temp)>Number(best.temp)?item:best,hours[0]);
+      low.textContent=roundTemp(coldest.temp);lowTime.textContent=`בשעה ${coldest.time.slice(11,16)}`;
+      high.textContent=roundTemp(hottest.temp);highTime.textContent=`בשעה ${hottest.time.slice(11,16)}`;
+    }
     function renderHourly(data,currentTime){
       const list=byId('hourlyList');list.replaceChildren();
       const startKey=currentTime.slice(0,13)+':00';
@@ -370,6 +416,42 @@
         card.append(time,glyph,temp,rain,wind);list.appendChild(card);
       }
       if(!list.children.length)list.textContent='אין כרגע תחזית שעתית זמינה.';
+    }
+    function renderDailyGraph(data,today){
+      const graph=byId('tempGraph');graph.replaceChildren();
+      const yesterday=dateKeyBefore(today,1);
+      const yIdx=data.daily.time.findIndex(d=>d===yesterday);
+      const future=data.daily.time.map((date,i)=>({date,i})).filter(x=>x.date>=today).slice(0,7);
+      const entries=[...(yIdx>=0?[{date:yesterday,i:yIdx,label:`אתמול ${Number(yesterday.slice(8,10))}`}]:[]),
+        ...future.map(({date,i})=>({date,i,label:(date===today?'היום':formatDate(date,{weekday:'short'}))+` ${Number(date.slice(8,10))}`}))];
+      const valid=entries.filter(({i})=>hasNumber(data.daily.temperature_2m_min[i])&&hasNumber(data.daily.temperature_2m_max[i]));
+      if(!valid.length){graph.textContent='אין מספיק נתונים לגרף.';return;}
+      const weekMin=Math.min(...valid.map(({i})=>Number(data.daily.temperature_2m_min[i])));
+      const weekMax=Math.max(...valid.map(({i})=>Number(data.daily.temperature_2m_max[i])));
+      const span=Math.max(1,weekMax-weekMin);
+      for(const {date,i,label} of valid){
+        const lo=Number(data.daily.temperature_2m_min[i]),hi=Number(data.daily.temperature_2m_max[i]);
+        const rain=hasNumber(data.daily.precipitation_probability_max[i])?Number(data.daily.precipitation_probability_max[i]):0;
+        const [,icon]=weatherInfo(data.daily.weather_code[i]);
+        const col=document.createElement('div');col.className='temp-col';
+        const track=document.createElement('div');track.className='temp-track';
+        const scaleMin=weekMin-span*0.18,scaleSpan=span*1.36;
+        const minPos=(lo-scaleMin)/scaleSpan*100,maxPos=(hi-scaleMin)/scaleSpan*100;
+        if(rain>0){const fill=document.createElement('div');fill.className='temp-rainfill';fill.style.height=Math.max(8,minPos)+'%';track.appendChild(fill);}
+        const bar=document.createElement('div');bar.className='temp-bar';
+        bar.style.bottom=minPos+'%';
+        bar.style.height=Math.max(4,maxPos-minPos)+'%';
+        track.appendChild(bar);
+        const maxEl=document.createElement('div');maxEl.className='temp-max';maxEl.textContent=roundTemp(hi);
+        maxEl.style.bottom=maxPos+'%';
+        const minEl=document.createElement('div');minEl.className='temp-min';minEl.textContent=roundTemp(lo);
+        minEl.style.bottom=minPos+'%';minEl.style.transform='translateY(105%)';
+        track.append(maxEl,minEl);
+        const rainEl=document.createElement('div');rainEl.className='temp-rain'+(rain>=40?' rainy':'');rainEl.textContent=Math.round(rain)+'%';
+        const iconEl=document.createElement('div');iconEl.className='temp-icon';iconEl.textContent=icon;iconEl.setAttribute('aria-hidden','true');
+        const dayEl=document.createElement('div');dayEl.className='temp-day';dayEl.textContent=label;
+        col.append(track,rainEl,iconEl,dayEl);graph.appendChild(col);
+      }
     }
     function renderDaily(data,today){
       const list=byId('dailyList');list.replaceChildren();
