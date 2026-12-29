@@ -124,7 +124,7 @@
     </section>
 
     <section class="panel top-summary" aria-label="סיכום למעלה">
-      <p><strong>עכשיו <span id="summaryNow">—</span>.</strong> <span>הטמפרטורה הכי חמה היום היא <b id="summaryTodayHigh">—</b>.</span> <span>אתמול היה <b id="summaryYesterdayHigh">—</b>.</span> <span id="summaryDiff">הטמפרטורה הכי חמה היום — נחשבת אחרי טעינת התחזית.</span> <span id="summaryYesterdayJournal">אתמול עוד לא כתבת איך הרגשת ומה לבשת.</span> <span>הלבוש המומלץ הוא <b id="summaryClothing">—</b>.</span></p>
+      <p><strong>עכשיו <span id="summaryNow">—</span>.</strong> <span>הטמפרטורה הכי חמה היום היא <b id="summaryTodayHigh">—</b>.</span> <span>אתמול היה <b id="summaryYesterdayHigh">—</b>.</span> <span id="summaryDiff">היום לעומת אתמול — מחושב אחרי טעינת התחזית.</span> <span id="summaryYesterdayJournal">אתמול עוד לא כתבת איך הרגשת ומה לבשת.</span> <span>הלבוש המומלץ הוא <b id="summaryClothing">—</b>.</span></p>
     </section>
 
     <div class="main-grid">
@@ -340,7 +340,7 @@
       byId('summaryYesterdayHigh').textContent=hasNumber(yesterdayHotForSummary)?roundTemp(yesterdayHotForSummary):'—';
       if(todayHigh!==null&&hasNumber(yesterdayHotForSummary)){
         const diff=Math.round(todayHigh)-Math.round(Number(yesterdayHotForSummary));
-        byId('summaryDiff').textContent=diff>0?`הטמפרטורה הכי חמה היום חמה יותר מהטמפרטורה הכי חמה אתמול ב־${diff} מעלות.`:(diff<0?`הטמפרטורה הכי חמה היום קרה יותר מהטמפרטורה הכי חמה אתמול ב־${Math.abs(diff)} מעלות.`:'הטמפרטורה הכי חמה היום זהה לטמפרטורה הכי חמה אתמול.');
+        byId('summaryDiff').textContent=diff>0?`היום יותר חם ב־${diff} מעלות מאתמול.`:(diff<0?`היום יותר קר ב־${Math.abs(diff)} מעלות מאתמול.`:'היום באותה טמפרטורה כמו אתמול.');
       }else byId('summaryDiff').textContent='הטמפרטורה הכי חמה היום — אין מספיק נתונים להשוואה לאתמול.';
       const previous=journalEntries[dateKeyBefore(today,1)];
       byId('summaryYesterdayJournal').textContent=previous?`אתמול אמרת שהיה לך ${previous.feeling} ולבשת ${previous.clothing}.`:'אתמול עוד לא כתבת איך הרגשת ומה לבשת.';
