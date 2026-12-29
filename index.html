@@ -103,7 +103,6 @@
         <div><h1>מזג האוויר שלי</h1><div class="subtitle">תחזית לפי שעה ולעוד שבעה ימים</div></div>
       </div>
       <div class="top-actions">
-        <button class="btn secondary" id="speakButton" type="button">🔊 הקרא לי</button>
         <button class="btn secondary" id="installButton" type="button" hidden>📲 התקן אפליקציה</button>
         <button class="btn" id="refreshButton" type="button">↻ עדכן עכשיו</button>
       </div>
@@ -532,17 +531,6 @@
       byId('cityResults').hidden=true;
       loadWeather();
     }
-    function speakForecast(){
-      if(!latestWeather){setStatus('חכה שהתחזית תיטען ואז אפשר להקריא אותה.');return;}
-      if(!('speechSynthesis'in window)){setStatus('הדפדפן הזה לא תומך בהקראה קולית.','error');return;}
-      const c=latestWeather.current,[description]=weatherInfo(c.weather_code);
-      const hourIndex=latestWeather.hourly.time.findIndex(t=>t>=c.time.slice(0,13)+':00');
-      const nextTemp=hourIndex>=0&&latestWeather.hourly.temperature_2m[hourIndex+1]!=null?Math.round(latestWeather.hourly.temperature_2m[hourIndex+1]):null;
-      const text=`ב${selectedCity.name}, עכשיו ${Math.round(c.temperature_2m)} מעלות ו${description}.`+(nextTemp!==null?` בשעה הבאה צפויות ${nextTemp} מעלות.`:'');
-      window.speechSynthesis.cancel();
-      const utterance=new SpeechSynthesisUtterance(text);utterance.lang='he-IL';utterance.rate=0.95;
-      window.speechSynthesis.speak(utterance);
-    }
     function setDefaultCity(){
       try{const saved=JSON.parse(localStorage.getItem(CITY_STORAGE_KEY)||'null');if(saved&&Number.isFinite(Number(saved.latitude))&&Number.isFinite(Number(saved.longitude)))selectedCity=saved;}catch{}
       byId('cityInput').value=selectedCity.name;byId('currentCity').textContent=cityLabel(selectedCity);
@@ -551,7 +539,6 @@
     byId('cityInput').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();searchCity();}});
     byId('dailyJournalForm').addEventListener('submit',saveDailyJournal);
     byId('refreshButton').addEventListener('click',()=>loadWeather());
-    byId('speakButton').addEventListener('click',speakForecast);
     let deferredInstallPrompt=null;
     const installButton=byId('installButton');
     window.addEventListener('beforeinstallprompt',event=>{
