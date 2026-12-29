@@ -488,14 +488,18 @@
         .filter(x=>x.time.startsWith(today)&&x.time.slice(11,16)>=sunrise&&x.time.slice(11,16)<=sunset&&hasNumber(x.speed));
       const maxWind=daylightWinds.length?Math.max(...daylightWinds.map(x=>Number(x.speed))):(hasNumber(data.current.wind_speed_10m)?Number(data.current.wind_speed_10m):0);
       range.textContent=`מינימום ${Math.round(low)}° · מקסימום ${Math.round(high)}°`;
-      if(high<=12){icon.textContent='🧥';title.textContent='קריר עד קר היום';text.textContent='כדאי ללבוש שכבות ומעיל חם לאורך היום.';}
+      const currentRain=hasNumber(data.current.precipitation)?Number(data.current.precipitation):0;
+      const rainy=rain>=40||currentRain>0;
+      if(rainy){icon.textContent='🌧️';title.textContent=currentRain>0?'יורד גשם עכשיו':'צפוי גשם היום';text.textContent=high<=16?'מומלץ מעיל גשם חם ושכבות מתחתיו, עם מטרייה ונעליים שלא נרטבות.':'מומלץ מעיל גשם קל או שכבה אטומה למים, עם מטרייה ונעליים שלא נרטבות. מתחת למעיל אפשר לבוש קל.';}
+      else if(high<=12){icon.textContent='🧥';title.textContent='קריר עד קר היום';text.textContent='כדאי ללבוש שכבות ומעיל חם לאורך היום.';}
       else if(low<=8&&high>=17){icon.textContent='🧥';title.textContent='קריר בבוקר, נעים יותר בצהריים';text.textContent='כדאי ללבוש שכבות: חולצה וסוודר או מעיל קל שאפשר להוריד בהמשך.';}
       else if(low<=12){icon.textContent='🧥';title.textContent='כדאי לקחת שכבה חמה';text.textContent='הבוקר והערב צפויים להיות קרירים יותר מהצהריים.';}
       else if(high>=30){icon.textContent='🧢';title.textContent='חם היום';text.textContent='מומלץ לבוש קל ונושם, ולשתות מים.';}
       else if(high>=24){icon.textContent='👕';title.textContent='נעים עד חמים';text.textContent='לבוש קל יתאים; כדאי לקחת שכבה דקה לערב.';}
       else{icon.textContent='👕';title.textContent='מזג אוויר נוח';text.textContent='לבוש רגיל ונוח צפוי להתאים.';}
       const chips=[];
-      if(rain>=40)chips.push(`☔ כדאי לקחת מטרייה (${Math.round(rain)}% סיכוי לגשם)`);
+      if(currentRain>0)chips.push('☔ יורד גשם עכשיו — כדאי מטרייה או קפוצ\'יון');
+      else if(rain>=40)chips.push(`☔ כדאי לקחת מטרייה (${Math.round(rain)}% סיכוי לגשם)`);
       if(maxWind>=25)chips.push(`🌬️ צפויה רוח חזקה יחסית (${Math.round(maxWind)} קמ״ש) — כדאי שכבה חוסמת רוח`);
       if(uv!==null&&uv>=6)chips.push(`🧴 מדד UV גבוה (${uv.toFixed(1)}) — מומלץ כובע וקרם הגנה`);
       if(!chips.length)chips.push('אין צורך מיוחד במטרייה או בשכבה נוספת לפי התחזית כרגע.');
