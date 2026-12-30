@@ -442,7 +442,7 @@
       const x=j=>padX+j*(W-2*padX)/(entries.length-1);
       const y=t=>padTop+(hi-t)/(hi-lo)*(H-padTop-padBottom);
       const pts=entries.map((e,j)=>`${x(j).toFixed(1)},${y(e.temp).toFixed(1)}`).join(' ');
-      const periodOf=h=>h>=6&&h<12?['בוקר','#bae6fd']:h>=12&&h<18?['צהריים','#fde68a']:h>=18&&h<22?['ערב','#fecdd3']:['לילה','#1e293b'];
+      const periodOf=h=>h>=6&&h<12?['בוקר','#fed7aa']:h>=12&&h<16?['צהריים','#7dd3fc']:h>=16&&h<18?['אחר הצהריים','#fdba74']:h>=18&&h<22?['ערב','#c084fc']:['לילה','#172554'];
       const step=entries.length>1?x(1)-x(0):0;
       let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="גרף טמפרטורה לפי שעה">`;
       const gx1=Math.max(0,x(0)-step/2),gx2=Math.min(W,x(entries.length-1)+step/2);
