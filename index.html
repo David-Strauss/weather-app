@@ -70,6 +70,9 @@
     .section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 13px}
     .section-heading h2{font-size:19px;margin:0}
     .hourly-list{display:flex;gap:9px;overflow-x:auto;padding:2px 2px 10px;scrollbar-color:#b9c9dc transparent}
+    .hourly-graph-wrap{background:#eef4fb;border:1px solid #dbe7f3;border-radius:16px;padding:12px 12px 4px;margin-bottom:12px}
+    .hourly-graph-title{direction:rtl;text-align:right;font-size:14px;font-weight:800;color:#33506e;margin-bottom:4px}
+    .hourly-graph-wrap svg{width:100%;height:auto;display:block}
     .hour{min-width:88px;text-align:center;border:1px solid #e7edf4;background:#f9fbfd;border-radius:15px;padding:12px 8px}
     .hour.current-hour{border-color:#84a9d8;background:#edf5ff}
     .hour-time{font-size:13px;color:#596b82;font-weight:750}.hour-icon{font-size:27px;margin:9px 0}.hour-temp{font-size:20px;font-weight:850}.hour-rain{font-size:12px;color:#467cad;margin-top:7px}.hour-wind{font-size:11px;color:#718197;margin-top:3px}
@@ -207,6 +210,10 @@
 
     <section class="panel" aria-label="תחזית לפי שעה">
       <div class="section-heading"><h2>🕒 תחזית ל־24 השעות הקרובות</h2><span class="muted">טמפרטורה, גשם ורוח</span></div>
+      <div class="hourly-graph-wrap" dir="ltr">
+        <div class="hourly-graph-title">📈 גרף שעות</div>
+        <div id="hourlyGraph"><div class="muted">הגרף יופיע לאחר טעינת הנתונים.</div></div>
+      </div>
       <div class="hourly-list" id="hourlyList"><div class="muted">התחזית תופיע לאחר טעינת הנתונים.</div></div>
     </section>
 
@@ -363,6 +370,7 @@
       renderYesterday(data,today);
       renderToday(data,today);
       renderHourly(data,c.time);
+      renderHourlyGraph(data,c.time);
       renderDaily(data,today);
       renderDailyGraph(data,today);
       renderClothing(data);
@@ -418,6 +426,35 @@
         card.append(time,glyph,temp,rain,wind);list.appendChild(card);
       }
       if(!list.children.length)list.textContent='אין כרגע תחזית שעתית זמינה.';
+    }
+    function renderHourlyGraph(data,currentTime){
+      const box=byId('hourlyGraph');if(!box)return;
+      const startKey=currentTime.slice(0,13)+':00';
+      let start=data.hourly.time.findIndex(t=>t>=startKey);if(start<0)start=0;
+      const entries=[];
+      for(let i=start;i<Math.min(start+24,data.hourly.time.length);i++){
+        if(hasNumber(data.hourly.temperature_2m[i]))entries.push({time:data.hourly.time[i],temp:Number(data.hourly.temperature_2m[i])});
+      }
+      if(entries.length<2){box.textContent='אין מספיק נתונים לגרף שעות.';return;}
+      const W=680,H=190,padX=30,padTop=34,padBottom=30;
+      let lo=Math.min(...entries.map(e=>e.temp))-0.8,hi=Math.max(...entries.map(e=>e.temp))+0.8;
+      if(hi-lo<2){hi+=1;lo-=1;}
+      const x=j=>padX+j*(W-2*padX)/(entries.length-1);
+      const y=t=>padTop+(hi-t)/(hi-lo)*(H-padTop-padBottom);
+      const pts=entries.map((e,j)=>`${x(j).toFixed(1)},${y(e.temp).toFixed(1)}`).join(' ');
+      let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="גרף טמפרטורה לפי שעה">`;
+      svg+=`<polygon points="${x(0).toFixed(1)},${H-padBottom} ${pts} ${x(entries.length-1).toFixed(1)},${H-padBottom}" fill="rgba(27,106,201,0.12)" stroke="none"/>`;
+      svg+=`<polyline points="${pts}" fill="none" stroke="#1b6ac9" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+      entries.forEach((e,j)=>{
+        if(j%3!==0&&j!==0)return;
+        const isCurrent=j===0;
+        svg+=`<circle cx="${x(j).toFixed(1)}" cy="${y(e.temp).toFixed(1)}" r="${isCurrent?6:4}" fill="${isCurrent?'#ef6c00':'#1b6ac9'}"/>`;
+        svg+=`<text x="${x(j).toFixed(1)}" y="${(y(e.temp)-10).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="#33506e">${Math.round(e.temp)}°</text>`;
+        svg+=`<text x="${x(j).toFixed(1)}" y="${H-10}" text-anchor="middle" font-size="12" fill="#6b7b90">${e.time.slice(11,16)}</text>`;
+      });
+      svg+=`<text x="${x(0).toFixed(1)}" y="${Math.max(14,y(entries[0].temp)-28).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="800" fill="#ef6c00">עכשיו</text>`;
+      svg+='</svg>';
+      box.innerHTML=svg;
     }
     function renderDailyGraph(data,today){
       const graph=byId('tempGraph');graph.replaceChildren();
