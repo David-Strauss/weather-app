@@ -431,9 +431,9 @@
       const box=byId('hourlyGraph');if(!box)return;
       const startKey=currentTime.slice(0,13)+':00';
       let start=data.hourly.time.findIndex(t=>t>=startKey);if(start<0)start=0;
-      const entries=[];
-      for(let i=start;i<Math.min(start+24,data.hourly.time.length);i++){
-        if(hasNumber(data.hourly.temperature_2m[i]))entries.push({time:data.hourly.time[i],temp:Number(data.hourly.temperature_2m[i])});
+      const todayKey=currentTime.slice(0,10),entries=[];
+      for(let i=start;i<data.hourly.time.length&&data.hourly.time[i].startsWith(todayKey);i++){
+        if(hasNumber(data.hourly.temperature_2m[i]))entries.push({time:data.hourly.time[i],temp:Number(data.hourly.temperature_2m[i]),icon:weatherInfo(data.hourly.weather_code[i])[1]});
       }
       if(entries.length<2){box.textContent='אין מספיק נתונים לגרף שעות.';return;}
       const W=680,H=190,padX=30,padTop=34,padBottom=30;
@@ -442,18 +442,24 @@
       const x=j=>padX+j*(W-2*padX)/(entries.length-1);
       const y=t=>padTop+(hi-t)/(hi-lo)*(H-padTop-padBottom);
       const pts=entries.map((e,j)=>`${x(j).toFixed(1)},${y(e.temp).toFixed(1)}`).join(' ');
-      const periodOf=h=>h>=6&&h<12?['בוקר','#bfdbfe']:h>=12&&h<18?['צהריים','#fef08a']:h>=18&&h<22?['ערב','#fecaca']:['לילה','#111827'];
+      const periodOf=h=>h>=6&&h<12?['בוקר','#93c5fd']:h>=12&&h<18?['צהריים','#fde047']:h>=18&&h<22?['ערב','#fca5a5']:['לילה','#111827'];
       const step=entries.length>1?x(1)-x(0):0;
       let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="גרף טמפרטורה לפי שעה">`;
+      const gx1=Math.max(0,x(0)-step/2),gx2=Math.min(W,x(entries.length-1)+step/2);
+      const stops=entries.map((e,j)=>{
+        const off=Math.min(1,Math.max(0,((x(j)-step/2)-gx1)/(gx2-gx1)));
+        return `<stop offset="${off.toFixed(3)}" stop-color="${periodOf(Number(e.time.slice(11,13)))[1]}"/>`;
+      }).join('')+`<stop offset="1" stop-color="${periodOf(Number(entries[entries.length-1].time.slice(11,13)))[1]}"/>`;
+      svg+=`<defs><linearGradient id="hourlyBgGrad" gradientUnits="userSpaceOnUse" x1="${gx1.toFixed(1)}" y1="0" x2="${gx2.toFixed(1)}" y2="0">${stops}</linearGradient></defs>`;
+      svg+=`<rect x="${gx1.toFixed(1)}" y="0" width="${(gx2-gx1).toFixed(1)}" height="${H-padBottom}" fill="url(#hourlyBgGrad)"/>`;
       const groups=[];
       entries.forEach((e,j)=>{
-        const [name,color]=periodOf(Number(e.time.slice(11,13)));
+        const name=periodOf(Number(e.time.slice(11,13)))[0];
         const g=groups[groups.length-1];
-        if(g&&g.name===name)g.end=j;else groups.push({name,color,start:j,end:j});
+        if(g&&g.name===name)g.end=j;else groups.push({name,start:j,end:j});
       });
       groups.forEach(g=>{
         const bx=Math.max(0,x(g.start)-step/2),bx2=Math.min(W,x(g.end)+step/2);
-        svg+=`<rect x="${bx.toFixed(1)}" y="0" width="${(bx2-bx).toFixed(1)}" height="${H-padBottom}" fill="${g.color}"/>`;
         if(bx2-bx>44)svg+=`<text x="${((bx+bx2)/2).toFixed(1)}" y="16" text-anchor="middle" font-size="12" font-weight="800" fill="${g.name==='לילה'?'#ffffff':'#334155'}">${g.name}</text>`;
       });
       svg+=`<polyline points="${pts}" fill="none" stroke="#ea580c" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
@@ -461,8 +467,8 @@
         const isCurrent=j===0,isNight=periodOf(Number(e.time.slice(11,13)))[0]==='לילה';
         const labelFill=isNight?'#ffffff':'#1e293b',halo=isNight?'rgba(0,0,0,.4)':'rgba(255,255,255,.8)';
         svg+=`<circle cx="${x(j).toFixed(1)}" cy="${y(e.temp).toFixed(1)}" r="${isCurrent?6:3}" fill="${isCurrent?'#ef6c00':'#ffffff'}" stroke="#ea580c" stroke-width="2"/>`;
-        svg+=`<text x="${x(j).toFixed(1)}" y="${(y(e.temp)-9).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="${labelFill}" style="paint-order:stroke;stroke:${halo};stroke-width:3px">${Math.round(e.temp)}°</text>`;
-        svg+=`<text x="${x(j).toFixed(1)}" y="${H-10}" text-anchor="middle" font-size="12" fill="${labelFill}">${e.time.slice(11,16)}</text>`;
+        svg+=`<text x="${x(j).toFixed(1)}" y="${(y(e.temp)-9).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="${labelFill}" style="paint-order:stroke;stroke:${halo};stroke-width:3px">${e.icon} ${Math.round(e.temp)}°</text>`;
+        svg+=`<text x="${x(j).toFixed(1)}" y="${H-10}" text-anchor="middle" font-size="12" fill="${labelFill}">${e.time.slice(11,13)}</text>`;
       });
       svg+=`<text x="${x(0).toFixed(1)}" y="${Math.max(14,y(entries[0].temp)-28).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="800" fill="#ef6c00">עכשיו</text>`;
       svg+='</svg>';
